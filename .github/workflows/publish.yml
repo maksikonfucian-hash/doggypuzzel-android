@@ -1,0 +1,25 @@
+name: Publish Android APK
+on:
+  push:
+    branches: [android-transfer]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: public-android-release
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify the download and publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DELIVERY_PASSWORD: ${{ secrets.ANDROID_DELIVERY_ENCRYPTION }}
+        run: python3 .github/publish.py
